@@ -1,0 +1,101 @@
+'use strict';
+// 五個夜晚的關卡資料。座標以 960x600 的邏輯畫面為準。
+// pen.gate：羊圈入口（矮柵欄）在哪一邊。circles：樹/石頭/灌木。rects：柵欄/水。
+const LEVELS = [
+  {
+    name: '青草坡',
+    story: '第一晚，小咩翻來覆去睡不著。阿嗚，把草坡上的羊趕進羊圈吧！',
+    seed: 11, palette: ['#a6df7a', '#82c95e', '#5e9f45', '#6fb353'],
+    time: 100, sheep: 6, golden: 0, black: 0, need: 4, wolves: [],
+    pen: { x: 760, y: 210, w: 170, h: 190, gate: 'left', gw: 90 },
+    dog: [110, 320], area: { x: 300, y: 220, w: 250, h: 200 },
+    circles: [
+      { type: 'tree', x: 330, y: 140, r: 20 }, { type: 'tree', x: 620, y: 530, r: 22 },
+      { type: 'tree', x: 170, y: 520, r: 20 }, { type: 'rock', x: 560, y: 140, r: 14 },
+      { type: 'bush', x: 450, y: 480, r: 16 },
+    ],
+    rects: [], bridges: [], tutorial: true,
+  },
+  {
+    name: '籬笆迷宮',
+    story: '夢境變成了一座籬笆迷宮。從右下角繞過柵欄，把羊帶回左上的羊圈。',
+    seed: 23, palette: ['#9fd875', '#79bf58', '#5a9a42', '#6aaf50'],
+    time: 120, sheep: 9, golden: 0, black: 0, need: 6, wolves: [],
+    pen: { x: 60, y: 112, w: 180, h: 160, gate: 'right', gw: 90 },
+    dog: [870, 420], area: { x: 600, y: 380, w: 240, h: 150 },
+    circles: [
+      { type: 'tree', x: 700, y: 160, r: 22 }, { type: 'tree', x: 830, y: 210, r: 18 },
+      { type: 'tree', x: 300, y: 530, r: 18 }, { type: 'rock', x: 520, y: 450, r: 14 },
+      { type: 'bush', x: 610, y: 210, r: 15 },
+    ],
+    rects: [
+      { type: 'fence', x: 415, y: 64, w: 10, h: 296 },
+      { type: 'fence', x: 560, y: 295, w: 386, h: 10 },
+      { type: 'fence', x: 140, y: 375, w: 190, h: 10 },
+    ],
+    bridges: [],
+    tip: '先把羊往左下趕，再從柵欄的缺口往上推。',
+  },
+  {
+    name: '月光小溪',
+    story: '一條小溪流過夢境，只有兩座小橋能過去。小心那隻固執的黑羊！',
+    seed: 37, palette: ['#97d27a', '#6fb35e', '#4f9047', '#62a553'],
+    time: 130, sheep: 10, golden: 0, black: 1, need: 7, wolves: [],
+    pen: { x: 730, y: 290, w: 180, h: 170, gate: 'top', gw: 90 },
+    dog: [60, 320], area: { x: 120, y: 180, w: 240, h: 280 },
+    circles: [
+      { type: 'tree', x: 250, y: 110, r: 20 }, { type: 'tree', x: 640, y: 140, r: 24 },
+      { type: 'tree', x: 860, y: 150, r: 20 }, { type: 'rock', x: 300, y: 530, r: 16 },
+      { type: 'rock', x: 640, y: 530, r: 14 }, { type: 'bush', x: 620, y: 330, r: 14 },
+    ],
+    rects: [
+      { type: 'water', x: 440, y: 56, w: 80, h: 110 },
+      { type: 'water', x: 440, y: 236, w: 80, h: 180 },
+      { type: 'water', x: 440, y: 486, w: 80, h: 114 },
+    ],
+    bridges: [{ x: 436, y: 166, w: 88, h: 70 }, { x: 436, y: 416, w: 88, h: 70 }],
+    tip: '黑羊很固執，不太怕你靠近——對牠「汪！」才趕得動。',
+  },
+  {
+    name: '夢魘來了',
+    story: '夢開始變得不安穩……紫色的夢魘狼會叼走羊。靠近牠吠叫，把牠嚇散！',
+    seed: 41, palette: ['#8fcb7c', '#67a862', '#4a8649', '#5c9c56'],
+    time: 140, sheep: 11, golden: 1, black: 0, need: 7, wolves: [{ delay: 12 }], wolfSpeed: 92,
+    pen: { x: 390, y: 210, w: 180, h: 150, gate: 'bottom', gw: 90 },
+    dog: [480, 470], area: { x: 100, y: 120, w: 760, h: 420 },
+    circles: [
+      { type: 'rock', x: 200, y: 200, r: 18 }, { type: 'rock', x: 760, y: 180, r: 16 },
+      { type: 'rock', x: 220, y: 470, r: 16 }, { type: 'rock', x: 740, y: 470, r: 18 },
+      { type: 'bush', x: 480, y: 540, r: 16 }, { type: 'bush', x: 110, y: 330, r: 14 },
+      { type: 'bush', x: 850, y: 330, r: 14 },
+    ],
+    rects: [
+      { type: 'fence', x: 300, y: 420, w: 120, h: 10 },
+      { type: 'fence', x: 540, y: 420, w: 120, h: 10 },
+    ],
+    bridges: [],
+    tip: '金色的羊很膽小、跑得快，趕進去可以多拿 400 分！',
+  },
+  {
+    name: '星星草原',
+    story: '最後一晚，星星落滿草原。兩隻夢魘狼在徘徊——把羊全部數完，小咩就能睡著了。',
+    seed: 53, palette: ['#86c27e', '#5d9a6a', '#477d52', '#558f5c'],
+    time: 170, sheep: 14, golden: 1, black: 2, need: 9, wolves: [{ delay: 10 }, { delay: 35 }], wolfSpeed: 98,
+    pen: { x: 720, y: 108, w: 200, h: 160, gate: 'bottom', gw: 90 },
+    dog: [80, 200], area: { x: 60, y: 380, w: 220, h: 180 },
+    circles: [
+      { type: 'tree', x: 100, y: 540, r: 22 }, { type: 'tree', x: 330, y: 120, r: 20 },
+      { type: 'tree', x: 560, y: 525, r: 18 }, { type: 'tree', x: 860, y: 440, r: 20 },
+      { type: 'rock', x: 680, y: 470, r: 14 }, { type: 'rock', x: 250, y: 405, r: 16 },
+      { type: 'bush', x: 620, y: 150, r: 15 },
+    ],
+    rects: [
+      { type: 'water', x: 380, y: 250, w: 200, h: 130 },
+      { type: 'fence', x: 180, y: 120, w: 10, h: 220 },
+      { type: 'fence', x: 600, y: 380, w: 220, h: 10 },
+      { type: 'fence', x: 300, y: 440, w: 10, h: 148 },
+    ],
+    bridges: [],
+    tip: '兩隻狼、兩隻黑羊、一隻金羊。阿嗚，加油！',
+  },
+];
