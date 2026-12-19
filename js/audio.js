@@ -207,6 +207,52 @@ const Sound = (() => {
     }
   }
 
+  // ---------- 新增的音效 ----------
+  function pickup() { [880, 1108.7, 1318.5, 1760].forEach((f, i) => tone(f, 0.18, 'sine', 0.16, i * 0.05)); }
+  function star() { tone(1760 + Math.random() * 400, 0.25, 'sine', 0.06); }
+  function combo(n) {
+    if (n < 2) return;
+    const f = SCALE[Math.min(SCALE.length - 1, n + 2)];
+    tone(f, 0.5, 'sine', 0.12, 0.06);
+    tone(f * 1.25, 0.5, 'sine', 0.09, 0.1);
+  }
+  function gate() { tone(660, 0.18, 'square', 0.08); tone(990, 0.25, 'square', 0.08, 0.16); }
+  function swoosh(f0, f1, dur, vol) {
+    if (!ac) return;
+    const t = ac.currentTime;
+    const n = noise();
+    n.loop = true;
+    const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.2;
+    f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.3);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    n.connect(f); f.connect(g); g.connect(sfx); n.start(t); n.stop(t + dur + 0.05);
+  }
+  function dash() { swoosh(600, 2600, 0.22, 0.25); }
+  function wind() { swoosh(300, 900, 2.4, 0.22); }
+  function drop() { tone(1300, 0.45, 'sine', 0.05, 0, 520); }
+  function ram() {
+    if (!ac) return;
+    const t = ac.currentTime;
+    const o = ac.createOscillator(); o.type = 'sawtooth';
+    o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(85, t + 0.35);
+    const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 600;
+    const g = ac.createGain(); env(g, t, 0.02, 0.4, 0.35);
+    o.connect(f); f.connect(g); g.connect(sfx); o.start(t); o.stop(t + 0.42);
+  }
+  function dizzy() {
+    if (!ac) return;
+    const t = ac.currentTime;
+    const o = ac.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(700, t); o.frequency.exponentialRampToValueAtTime(260, t + 0.6);
+    const lfo = ac.createOscillator(); lfo.frequency.value = 14;
+    const lg = ac.createGain(); lg.gain.value = 60; lfo.connect(lg); lg.connect(o.frequency);
+    const g = ac.createGain(); env(g, t, 0.01, 0.22, 0.6);
+    o.connect(g); g.connect(sfx); o.start(t); lfo.start(t); o.stop(t + 0.65); lfo.stop(t + 0.65);
+  }
+
   function toggle() {
     muted = !muted;
     try { localStorage.setItem('sheepdream_muted', muted ? '1' : '0'); } catch (e) { /* ignore */ }
@@ -215,6 +261,7 @@ const Sound = (() => {
 
   return {
     init, baa, bark, count, jump, golden, howl, lost, poof, win, fail, click, tick, toggle,
+    pickup, star, combo, gate, dash, wind, drop, ram, dizzy,
     get muted() { return muted; },
   };
 })();

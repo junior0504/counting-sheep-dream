@@ -70,6 +70,8 @@ const SHEEP_COL = {
   white: { wool: '#fbf8f1', outline: '#cfc5b6', hi: '#ffffff', head: '#4a4052', leg: '#3a3240' },
   black: { wool: '#4d4759', outline: '#2a2633', hi: '#6c657a', head: '#1f1b26', leg: '#18141e' },
   golden: { wool: '#ffd75a', outline: '#d6a12e', hi: '#fff3b8', head: '#8a5a2b', leg: '#5c3a1c' },
+  sleepy: { wool: '#f4f0ff', outline: '#c8c0e0', hi: '#ffffff', head: '#4a4052', leg: '#3a3240' },
+  ram: { wool: '#efe4cc', outline: '#c4b08a', hi: '#fff8e8', head: '#6b5444', leg: '#4a3a30' },
 };
 
 const SHEEP_PUFFS = [[-9, -13, 8], [0, -17, 9], [9, -13, 8], [-12, -7, 7], [11, -7, 7], [-4, -6, 8], [5, -6, 8], [0, -11, 10]];
@@ -81,8 +83,9 @@ const Art = {};
 Art.sheep = function (c, o) {
   const sc = o.scale || 1, z = o.z || 0;
   const col = SHEEP_COL[o.type] || SHEEP_COL.white;
+  const sleep = o.sleep || o.doze;
   c.save();
-  c.translate(o.x, o.y);
+  c.translate(o.x + (o.shakeX || 0), o.y);
   if (o.type === 'golden') {
     const gl = c.createRadialGradient(0, -14 - z, 4, 0, -14 - z, 34 * sc);
     gl.addColorStop(0, 'rgba(255,230,120,0.55)');
@@ -97,9 +100,9 @@ Art.sheep = function (c, o) {
   c.translate(0, -z);
   c.scale(o.dir * sc, sc);
   const mv = o.moving, ph = o.phase || 0;
-  const bob = o.sleep ? 5 : (mv ? -Math.abs(Math.sin(ph)) * 2 : Math.sin(ph * 0.3) * 0.4);
+  const bob = sleep ? 5 : (mv ? -Math.abs(Math.sin(ph)) * 2 : Math.sin(ph * 0.3) * 0.4);
 
-  if (!o.sleep) {
+  if (!sleep) {
     c.strokeStyle = col.leg; c.lineWidth = 3; c.lineCap = 'round';
     const legs = [-8, -3, 4, 9];
     for (let i = 0; i < 4; i++) {
@@ -121,22 +124,40 @@ Art.sheep = function (c, o) {
 
   // 頭
   c.save();
-  c.translate(14, -13 + (o.sleep ? 3 : 0));
-  c.rotate(o.sleep ? 0.4 : (mv ? Math.sin(ph) * 0.07 : Math.sin(ph * 0.3) * 0.05));
+  c.translate(14, -13 + (sleep ? 3 : 0));
+  c.rotate(sleep ? 0.4 : (mv ? Math.sin(ph) * 0.07 : Math.sin(ph * 0.3) * 0.05));
   c.fillStyle = col.head;
   c.beginPath(); c.ellipse(0, 0, 6, 7.5, 0.25, 0, TAU); c.fill();
-  c.beginPath(); c.ellipse(-4.5, -4.5, 4.6, 2.2, -0.55, 0, TAU); c.fill();
+  if (o.type !== 'ram') { c.beginPath(); c.ellipse(-4.5, -4.5, 4.6, 2.2, -0.55, 0, TAU); c.fill(); }
   c.fillStyle = col.wool;
   c.beginPath(); dot(c, -1, -7, 3.6); dot(c, 2.2, -7.5, 3); c.fill();
-  if (o.sleep || o.blink) {
+  if (o.type === 'ram') {
+    // 捲捲的角
+    c.lineCap = 'round';
+    c.strokeStyle = '#8a6238'; c.lineWidth = 3.4;
+    c.beginPath(); c.arc(-3, -2.5, 4.6, Math.PI * 1.1, Math.PI * 2.75); c.stroke();
+    c.strokeStyle = '#c99a66'; c.lineWidth = 1.3;
+    c.beginPath(); c.arc(-3, -2.5, 4.6, Math.PI * 1.1, Math.PI * 2.75); c.stroke();
+  }
+  if (o.type === 'sleepy') {
+    // 睡帽
+    c.fillStyle = '#5b7bd6';
+    c.beginPath(); c.moveTo(-6, -5); c.lineTo(5, -9); c.quadraticCurveTo(-1, -19, -14, -12); c.closePath(); c.fill();
+    c.fillStyle = '#ffe27a'; c.beginPath(); dot(c, -2, -11, 1); dot(c, 1.5, -12.5, 0.9); c.fill();
+    c.fillStyle = '#fff'; c.beginPath(); dot(c, -14, -12, 2.8); c.fill();
+    c.fillStyle = '#e8e4ff'; c.fillRect(-6.5, -6.5, 12, 2.5);
+  }
+  if (sleep || o.blink) {
     c.strokeStyle = '#fff'; c.lineWidth = 1.3;
     c.beginPath(); c.arc(2.2, -1.4, 1.9, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
   } else {
     c.fillStyle = '#fff';
     c.beginPath(); dot(c, 2.2, -1.3, 2.3); c.fill();
-    c.fillStyle = '#111';
+    c.fillStyle = o.angry ? '#d0302a' : '#111';
     const f = o.fear > 0.55 ? 0.7 : 0;
     c.beginPath(); dot(c, 2.8 + f, -1.3, 1.25 - f * 0.4); c.fill();
+    if (o.type === 'sleepy') { c.fillStyle = col.head; c.beginPath(); c.arc(2.2, -1.3, 2.6, Math.PI, TAU); c.fill(); }
+    if (o.angry) { c.strokeStyle = '#1a1410'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(-0.5, -4.8); c.lineTo(4.5, -3.2); c.stroke(); }
   }
   c.fillStyle = 'rgba(255,150,170,0.75)';
   c.beginPath(); dot(c, 3.4, 3, 1.5); c.fill();
@@ -164,6 +185,11 @@ Art.sheepIcon = function (c, x, y, state) {
 Art.dog = function (c, o) {
   c.save();
   c.translate(o.x, o.y);
+  if (o.boostT > 0) {
+    const gl = c.createRadialGradient(0, -14, 4, 0, -14, 32);
+    gl.addColorStop(0, 'rgba(255,240,150,0.5)'); gl.addColorStop(1, 'rgba(255,240,150,0)');
+    c.fillStyle = gl; c.beginPath(); dot(c, 0, -14, 32); c.fill();
+  }
   c.fillStyle = 'rgba(30,45,20,0.28)';
   c.beginPath(); c.ellipse(0, 0, 17, 5, 0, 0, TAU); c.fill();
   c.scale(o.dir, 1);
@@ -213,7 +239,67 @@ Art.dog = function (c, o) {
   c.fillStyle = '#fff'; c.beginPath(); dot(c, 3, -2.5, 2); c.fill();
   c.fillStyle = '#111'; c.beginPath(); dot(c, 3.6, -2.5, 1.2); c.fill();
   c.restore();
+  if (o.dizzy > 0) {
+    const tt = performance.now() / 1000;
+    for (let k = 0; k < 3; k++) {
+      const a = tt * 7 + k * TAU / 3;
+      drawStar(c, 15 + Math.cos(a) * 11, -38 + Math.sin(a) * 3.5, 3.6, '#ffe27a');
+    }
+  }
+  if (o.dashT > 0) {
+    c.strokeStyle = 'rgba(255,255,255,0.75)'; c.lineWidth = 2.5; c.lineCap = 'round';
+    for (let k = 0; k < 3; k++) { c.beginPath(); c.moveTo(-20 - k * 4, -22 + k * 7); c.lineTo(-40 - k * 6, -22 + k * 7); c.stroke(); }
+  }
   c.restore();
+};
+
+// ---------- 夢境道具 ----------
+const ITEM_GLOW = { bone: '255,255,255', moon: '255,230,140', note: '200,160,255', star: '255,226,122' };
+Art.item = function (c, it, t) {
+  const z = it.z || 0, bob = z > 0 ? 0 : Math.sin(t * 3 + it.x * 0.1) * 3;
+  const left = it.life - it.t;
+  c.save();
+  c.translate(it.x, it.y);
+  if (z <= 0 && left < 3 && Math.sin(t * 18) > 0.2) c.globalAlpha = 0.35;
+  c.fillStyle = 'rgba(30,45,20,0.25)';
+  c.beginPath(); c.ellipse(0, 0, 10, 3.5, 0, 0, TAU); c.fill();
+  c.translate(0, -16 - z + bob);
+  const gl = c.createRadialGradient(0, 0, 2, 0, 0, 24);
+  gl.addColorStop(0, `rgba(${ITEM_GLOW[it.type]},0.75)`); gl.addColorStop(1, `rgba(${ITEM_GLOW[it.type]},0)`);
+  c.fillStyle = gl; c.beginPath(); dot(c, 0, 0, 24); c.fill();
+  if (it.type === 'bone') {
+    c.rotate(-0.5);
+    c.fillStyle = '#c9b9a0';
+    c.beginPath(); dot(c, -8, -3, 4); dot(c, -8, 3, 4); dot(c, 8, -3, 4); dot(c, 8, 3, 4); c.fill();
+    rr(c, -9, -3.5, 18, 7, 3); c.fill();
+    c.fillStyle = '#fffaf0';
+    c.beginPath(); dot(c, -8, -3, 3); dot(c, -8, 3, 3); dot(c, 8, -3, 3); dot(c, 8, 3, 3); c.fill();
+    rr(c, -8, -2.5, 16, 5, 2); c.fill();
+  } else if (it.type === 'moon') {
+    Art.moon(c, 0, 0, 10, t, true);
+  } else if (it.type === 'note') {
+    c.fillStyle = '#7d5bd6'; c.beginPath(); dot(c, 0, 0, 12); c.fill();
+    c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.stroke();
+    text(c, '♪', 0, 1, 16, '#ffffff');
+  } else if (it.type === 'star') {
+    if (z > 0) {
+      c.strokeStyle = 'rgba(255,250,210,0.7)'; c.lineWidth = 3; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(0, 0); c.lineTo(22, -48); c.stroke();
+    }
+    c.rotate(Math.sin(t * 2 + it.x) * 0.3);
+    drawStar(c, 0, 0, 10, '#ffe27a', '#fff3b8');
+  }
+  c.restore();
+};
+
+// 羊從夢裡的雲朵降落
+Art.chute = function (c, x, top) {
+  c.strokeStyle = 'rgba(255,255,255,0.7)'; c.lineWidth = 1.2;
+  c.beginPath(); c.moveTo(x - 13, top + 5); c.lineTo(x - 5, top + 26); c.moveTo(x + 13, top + 5); c.lineTo(x + 5, top + 26); c.stroke();
+  c.fillStyle = 'rgba(255,255,255,0.95)';
+  c.beginPath(); dot(c, x - 11, top, 9); dot(c, x + 11, top, 9); dot(c, x, top - 6, 11); c.fill();
+  c.fillStyle = 'rgba(200,190,255,0.6)';
+  c.beginPath(); c.ellipse(x, top + 6, 18, 3, 0, 0, TAU); c.fill();
 };
 
 // ---------- 夢魘狼 ----------
